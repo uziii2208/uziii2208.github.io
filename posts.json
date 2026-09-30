@@ -1,5 +1,37 @@
 [
   {
+    "id": "cve-2026-96760",
+    "slug": "cve-2026-96760",
+    "path": "posts/CVEs/CVE-2026-96760.md",
+    "url": "post/cve-2026-96760/",
+    "title": "CVE-2026-96760: Signature Verification Bypass: General JSON JWS Accepts Unsigned Payload when `signatures` is Empty",
+    "date": "2026-09-30",
+    "tags": [
+      "cve",
+      "research"
+    ],
+    "excerpt": "authlib.jose's JsonWebSignature.deserializejson() treats a JWS with an empty signatures array as successfully verified - no key required, no signature checked. Any...",
+    "readTime": "4 min read",
+    "author": "@uziii2208 && @nguyenminhtuan28",
+    "locked": false
+  },
+  {
+    "id": "cve-2026-xxxxx",
+    "slug": "cve-2026-xxxxx",
+    "path": "posts/CVEs/CVE-2026-xxxxx.md",
+    "url": "post/cve-2026-xxxxx/",
+    "title": "CVE-2026-xxxxx: Authlib OAuth/OIDC Discovery Trust Boundary Bypass - Writeup for CERT/CC",
+    "date": "2026-09-30",
+    "tags": [
+      "cve",
+      "research"
+    ],
+    "excerpt": "CLASSIFIED ADVISORY // RESTRICTED ACCESS. This research document is encrypted with AES-256-GCM. Authorization credentials are required to decrypt.",
+    "readTime": "8 min read",
+    "author": "@uziii2208",
+    "locked": true
+  },
+  {
     "id": "hackthebox-vvm",
     "slug": "hackthebox-vvm",
     "path": "posts/HackTheBox/HackTheBox-vvm.md",
