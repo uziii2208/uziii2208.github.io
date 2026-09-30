@@ -4,7 +4,7 @@
     "slug": "cve-2026-96760",
     "path": "posts/CVEs/CVE-2026-96760.md",
     "url": "post/cve-2026-96760/",
-    "title": "CVE-2026-96760: Signature Verification Bypass: General JSON JWS Accepts Unsigned Payload when `signatures` is Empty",
+    "title": "CVE-2026-96760: Authlib 1.7.2 - Signature Verification Bypass: General JSON JWS Accepts Unsigned Payload when `signatures` is Empty",
     "date": "2026-09-30",
     "tags": [
       "cve",
