@@ -870,7 +870,23 @@ function filterCmdPalette(query) {
     return;
   }
 
-  resultsContainer.innerHTML = cmdFilteredList.map((p, idx) => {
+  let noticeHtml = '';
+  if (!q || q.includes('notice') || q.includes('domain') || q.includes('migration') || q.includes('operator') || q.includes('dispatch') || q.includes('broadcast') || q.includes('email') || q.includes('huit') || q.includes('thong bao') || q.includes('luoi')) {
+    noticeHtml = `
+      <div class="cmd-item" onclick="closeCmdPalette(); openCyberNoticeModal(1);" style="border-left: 2px solid var(--red); cursor: pointer;">
+        <div class="cmd-item-title" style="color:var(--red); display:flex; align-items:center; gap:8px;">
+          <svg class="notice-svg-icon broadcast-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          <span>[SYSTEM NOTICES] Domain Relocation &amp; Operator Dispatch</span>
+        </div>
+        <div class="cmd-item-meta">
+          <span>LIVE HUD BROADCAST</span>
+          <span style="color:var(--red);font-weight:bold;">[2 UPDATES]</span>
+          <span>[domain: 0pwn0 → uziii2208] [email: 2033210856@huit.edu.vn]</span>
+        </div>
+      </div>
+    `;
+  }
+  resultsContainer.innerHTML = noticeHtml + cmdFilteredList.map((p, idx) => {
     // Resolve clean URL to post/<slug>/
     const isPostPage = document.body.classList.contains('page-post');
     const isPostIndex = document.body.classList.contains('page-post-index');
@@ -1368,6 +1384,11 @@ document.addEventListener('keydown', (e) => {
 
   // Escape key: close overlays or smoothly scroll to top of page
   if (e.key === 'Escape') {
+    const noticeModal = document.getElementById('cyber-notice-modal');
+    if (noticeModal && noticeModal.classList.contains('active')) {
+      closeCyberNoticeModal();
+      return;
+    }
     if (document.body.classList.contains('mobile-menu-open')) {
       closeMobileMenu();
       return;
@@ -1446,22 +1467,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ─── 13. BANNER LOGIC ─── */
 function initBanner() {
-  const isDismissed = localStorage.getItem('zeropwn_migration_banner_dismissed') === 'true';
-  const banner = document.getElementById('migration-banner');
-  if (!isDismissed && banner) {
-    banner.style.display = 'block';
-    const height = banner.offsetHeight || 36;
-    document.documentElement.style.setProperty('--banner-h', height + 'px');
-  } else {
-    if (banner) banner.style.display = 'none';
-    document.documentElement.style.setProperty('--banner-h', '0px');
+  document.documentElement.style.setProperty('--banner-h', '0px');
+  if (typeof window.initNoticeModal === 'function') {
+    window.initNoticeModal();
+    return;
   }
+  const script = document.createElement('script');
+  const isPostPage = document.body.classList.contains('page-post');
+  const isPostIndex = document.body.classList.contains('page-post-index');
+  let rel = '';
+  if (isPostPage) rel = '../../';
+  else if (isPostIndex) rel = '../';
+  script.src = rel + 'js/notice-modal.js';
+  script.defer = true;
+  document.head.appendChild(script);
 }
 
 function dismissBanner() {
   playCyberSound('click');
-  localStorage.setItem('zeropwn_migration_banner_dismissed', 'true');
-  const banner = document.getElementById('migration-banner');
+  if (typeof window.closeCyberNoticeModal === 'function') {
+    window.closeCyberNoticeModal();
+  }
+}
+
+function _old_dismiss_stub() {
+  playCyberSound('click');
+  if (typeof window.closeCyberNoticeModal === 'function') {
+    window.closeCyberNoticeModal();
+    return;
+  }
+  const script = document.createElement('script');
+  const isPostPage = document.body.classList.contains('page-post');
+  const isPostIndex = document.body.classList.contains('page-post-index');
+  let rel = '';
+  if (isPostPage) rel = '../../';
+  else if (isPostIndex) rel = '../';
+  script.src = rel + 'js/notice-modal.js';
+  script.defer = true;
+  document.head.appendChild(script);
+  return;
   if (banner) banner.style.display = 'none';
   document.documentElement.style.setProperty('--banner-h', '0px');
 }

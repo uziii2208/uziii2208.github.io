@@ -4,6 +4,8 @@
    Typography: Minecraftia (UI/Headings) + Chakra Petch (Content/Meta) + JetBrains Mono (Code)
 ───────────────────────────────────────────────────────────── */
 
+@import url('notice-modal.css');
+
 /* ─── FONTS ─── */
 @font-face {
   font-family: 'Minecraftia';
@@ -96,7 +98,7 @@ code, pre, kbd, samp {
 }
 
 /* ─── MIGRATION NOTICE BANNER ─── */
-#migration-banner {
+#migration-banner { display: none !important;
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 1001;
