@@ -18,6 +18,7 @@
 
   const AUTHOR_EMAIL = '2033210856@huit.edu.vn';
   const PRIMARY_URL = 'https://uziii2208.github.io';
+  const NOTICE_SEEN_KEY = 'uziii_notice_seen_v1';
   const DECODE_GLYPHS = '0123456789ABCDEF_/<>#*';
 
   const VECTORS = {
@@ -594,10 +595,41 @@
     });
   }
 
+  function isHomePage() {
+    const pathname = (window.location && window.location.pathname) ? window.location.pathname : '';
+    const lowerPath = pathname.toLowerCase();
+    if (lowerPath.includes('/post/') || lowerPath.endsWith('/post') || lowerPath.includes('404.html')) {
+      return false;
+    }
+    if (document.body && (
+      document.body.classList.contains('page-post') ||
+      document.body.classList.contains('page-post-index') ||
+      document.body.classList.contains('page-404')
+    )) {
+      return false;
+    }
+    return pathname === '/' || pathname === '' || lowerPath.endsWith('/index.html');
+  }
+
+  function hasSeenNoticeThisSession() {
+    try {
+      return sessionStorage.getItem(NOTICE_SEEN_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markNoticeSeenThisSession() {
+    try {
+      sessionStorage.setItem(NOTICE_SEEN_KEY, '1');
+    } catch (_) {}
+  }
+
   /**
    * Close modal (guarded against duplicate ESC handlers)
    */
   function closeCyberNoticeModal() {
+    markNoticeSeenThisSession();
     const modal = document.getElementById('cyber-notice-modal');
     if (!modal || !modal.classList.contains('active')) return;
     modal.classList.remove('active');
@@ -824,11 +856,14 @@
     ensureNoticeModalInDOM();
     setupGlobalListeners();
 
-    if (!noticeAutoShownThisPage) {
+    if (!noticeAutoShownThisPage && isHomePage() && !hasSeenNoticeThisSession()) {
       noticeAutoShownThisPage = true;
       setTimeout(() => {
-        openCyberNoticeModal(1);
-      }, 450);
+        if (!hasSeenNoticeThisSession()) {
+          markNoticeSeenThisSession();
+          openCyberNoticeModal(1);
+        }
+      }, 700);
     }
   }
 

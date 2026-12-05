@@ -31,7 +31,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="preload" href="../../fonts/uziii2208-pixel.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  
+
+  <!-- Anti-FOUC Theme Init -->
+  <script>(function(){try{var t=localStorage.getItem('uziii_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+
   <!-- Relative link to CSS -->
   <link rel="stylesheet" href="../../css/style.css">
 
@@ -49,6 +52,7 @@
 
   <!-- Application Logic -->
   <script src="../../js/app.js" defer></script>
+  <script src="../../js/notice-modal.js" defer></script>
 </head>
 <body class="page-post">
 
@@ -89,13 +93,18 @@
 
       <!-- Universal Interactive Shortcut Controls -->
       <div class="nav-shortcuts" role="toolbar" aria-label="Global Navigation Shortcuts">
+        <button type="button" class="nav-shortcut-btn nav-notice-btn" onclick="openCyberNoticeModal(1)" title="System Notices &amp; Operator Transmission (2 updates)">
+          <span class="notice-beacon-dot"></span>
+          <span class="shortcut-text">NOTICE</span>
+          <span class="notice-badge-count">2</span>
+        </button>
+        <button type="button" id="theme-toggle" class="nav-shortcut-btn nav-theme-btn" onclick="toggleTheme()" title="Switch Display Mode: Obsidian Hardware / Declassified Paper" aria-label="Toggle Display Theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-status" class="shortcut-text">OBSIDIAN</span>
+        </button>
         <button type="button" class="nav-shortcut-btn" onclick="openCmdPalette()" title="Search Write-ups &amp; CVEs (Press / or Ctrl+K)">
           <kbd class="shortcut-key">/</kbd>
           <span class="shortcut-text">SEARCH</span>
-        </button>
-        <button type="button" class="nav-shortcut-btn" onclick="scrollToTop()" title="Scroll smoothly to top (Press ESC)">
-          <kbd class="shortcut-key">ESC</kbd>
-          <span class="shortcut-text">TOP</span>
         </button>
       </div>
 
@@ -157,6 +166,13 @@
 
     <div class="mobile-section-tag">// TOOLS &amp; CONTROLS</div>
     <div class="mobile-tools-grid">
+      <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCyberNoticeModal(1)">
+        <span class="m-tool-icon">
+          <svg class="notice-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </span>
+        <span class="m-tool-name">NOTICES</span>
+        <span class="m-tool-val">2 NEW</span>
+      </button>
       <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCmdPalette()">
         <span class="m-tool-kbd">/</span>
         <span class="m-tool-name">SEARCH WRITE-UPS</span>
@@ -166,6 +182,11 @@
         <span class="m-tool-icon">♫</span>
         <span class="m-tool-name">SOUND ENGINE</span>
         <span id="mobile-sfx-status" class="m-tool-val">ON</span>
+      </button>
+      <button type="button" class="mobile-tool-btn" onclick="toggleTheme()">
+        <span class="m-tool-icon" aria-hidden="true">◐</span>
+        <span class="m-tool-name">DISPLAY MODE</span>
+        <span id="mobile-theme-status" class="m-tool-val">OBSIDIAN</span>
       </button>
     </div>
 
@@ -200,7 +221,15 @@
         <span>ALL WRITE-UPS</span>
       </a>
       <div class="post-ctrl-btns">
-        <button class="btn-ctrl" onclick="sharePost()" title="Share Advisory Link">
+        <button type="button" class="btn-ctrl" onclick="copyPostCitation()" title="Copy BibTeX / Advisory Citation">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+          <span>CITATION</span>
+        </button>
+        <button type="button" class="btn-ctrl" onclick="window.print()" title="Print or Export Advisory PDF">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span>PRINT</span>
+        </button>
+        <button type="button" class="btn-ctrl" onclick="sharePost()" title="Share Advisory Link">
           <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           <span>SHARE</span>
         </button>
@@ -984,7 +1013,7 @@ router.push(&quot;/dashboard&quot;);
 </code></pre>
 <p>The browser’s authenticator signs the challenge, sends the assertion to <code>finish</code>, decodes the returned JWT, stores it, and redirects to the dashboard. This matches what I saw earlier where the Chrome WebAuthn emulator was sufficient to complete the login.</p>
 <p>To recap the three flows and what ends up in the JWT:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th>Flow</th>
@@ -1017,7 +1046,7 @@ router.push(&quot;/dashboard&quot;);
 <td><code>true</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h4>Products</h4>
 <p>The <code>Product</code> model is defined in <code>db/models/product.rs</code>:</p>
 <pre><code class="language-rust">#[derive(Model, Serialize, Deserialize)]
@@ -1710,7 +1739,7 @@ if __name__ == '__main__':
 <p>A few details that took some iteration to get right:</p>
 <ul>
 <li>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th>The flags byte in the registration <code>authData</code> is <code>\x45</code> (UP</th>
@@ -1718,7 +1747,7 @@ if __name__ == '__main__':
 <th>AT = <code>0x01 | 0x04 | 0x40</code>), not <code>\x41</code>. The backend’s <code>webauthn_rs</code> requires user verification for passkey registration (<code>userVerification: &quot;required&quot;</code> in the challenge options), so the UV bit must be set.</th>
 </tr>
 </thead>
-</table>
+</table></div>
 </li>
 <li>The credential returned by <code>/solve</code> must nest <code>attestationObject</code> and <code>clientDataJSON</code> under a <code>response</code> object to match the <code>RegistrationResponseJSON</code> format. Returning them at the top level silently fails on deserialization.</li>
 <li>The <code>clientDataJSON</code> for both registration and authentication sets <code>origin</code> to <code>https://sorcery.htb</code>, matching the backend’s configured <code>rp_origin</code>. The bot’s actual page origin (<code>http://frontend:3000</code>) doesn’t matter since we’re building <code>clientDataJSON</code> on our server, not in the browser.</li>
@@ -2356,7 +2385,7 @@ root       13221  0.0  0.0 1819172 4480 ?        Sl   10:55   0:00 /usr/bin/dock
 tom_sum+  724549  0.0  0.0   4088  1920 pts/0    S+   18:03   0:00 grep docker-proxy
 </code></pre>
 <p>This is interesting because there are three hosts in different Docker networks:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th>IP</th>
@@ -2385,7 +2414,7 @@ tom_sum+  724549  0.0  0.0   4088  1920 pts/0    S+   18:03   0:00 grep docker-p
 <td>Website in network already explored</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>There’s also a process running <code>registry</code>:</p>
 <pre><code>165536      2285  0.0  0.2 729064 17800 ?        Ssl  10:50   0:03 registry serve /etc/docker/registry/config.yml
 </code></pre>
@@ -2614,7 +2643,7 @@ style identifier fill:#1d1d1d,color:#FFFFFFFF;
 6 -7eAZDp9-f9mg780645
 </code></pre>
 <p>Looking even more closely, the OTP only changes every 10 minutes. When two commands have the same tens digit in the minute, they have the same password. I can know the OTP just by looking at the current minute value:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th>Minute</th>
@@ -2647,7 +2676,7 @@ style identifier fill:#1d1d1d,color:#FFFFFFFF;
 <td>780645</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Even if I didn’t want to capture processes for four hours, I could easily watch PSpy until I found this call, and then use it for the short term until it rolls at the next ten-minute rotation.</p>
 <h4>Password Recovery via strace</h4>
 <p>When dealing with <code>strace</code>, it’s useful to see how tracing is configured:</p>
@@ -4357,27 +4386,40 @@ Policy: [none]
       </article>
 
       <aside class="post-toc-sidebar" id="post-toc-sidebar">
-        <div class="toc-title">
-          <div class="toc-title-left"><span>//</span> ON THIS PAGE</div>
-          <span class="toc-status-pulse"></span>
+        <div class="toc-header-row">
+          <span>// ON THIS PAGE</span>
+          <span class="toc-progress-pct" id="toc-progress-pct">0%</span>
+        </div>
+        <div class="toc-progress-track" aria-hidden="true">
+          <div class="toc-progress-fill" id="toc-progress-fill"></div>
         </div>
         <ul class="toc-nav" id="toc-nav">
 <li class="toc-h2"><a href="#introduction" class="toc-link" data-slug="introduction">Introduction</a></li><li class="toc-h3"><a href="#initial-scanning" class="toc-link" data-slug="initial-scanning">Initial Scanning</a></li><li class="toc-h3"><a href="#subdomain-brute-force" class="toc-link" data-slug="subdomain-brute-force">Subdomain Brute Force</a></li><li class="toc-h3"><a href="#sorcery-htb-tcp-443" class="toc-link" data-slug="sorcery-htb-tcp-443">sorcery.htb - TCP 443</a></li><li class="toc-h3"><a href="#git-sorcery-htb" class="toc-link" data-slug="git-sorcery-htb">git.sorcery.htb</a></li><li class="toc-h3"><a href="#source-code" class="toc-link" data-slug="source-code">Source Code</a></li><li class="toc-h2"><a href="#sorcery-htb-admin-access" class="toc-link" data-slug="sorcery-htb-admin-access">sorcery.htb admin Access</a></li><li class="toc-h3"><a href="#access-as-seller" class="toc-link" data-slug="access-as-seller">Access as Seller</a></li><li class="toc-h3"><a href="#access-as-admin" class="toc-link" data-slug="access-as-admin">Access as Admin</a></li><li class="toc-h3"><a href="#shortcut-to-admin" class="toc-link" data-slug="shortcut-to-admin">Shortcut to Admin</a></li><li class="toc-h2"><a href="#shell-as-user-dns" class="toc-link" data-slug="shell-as-user-dns">Shell as user@dns</a></li><li class="toc-h3"><a href="#enumeration" class="toc-link" data-slug="enumeration">Enumeration</a></li><li class="toc-h3"><a href="#rce" class="toc-link" data-slug="rce">RCE</a></li><li class="toc-h2"><a href="#shell-as-tom-summers" class="toc-link" data-slug="shell-as-tom-summers">Shell as tom_summers</a></li><li class="toc-h3"><a href="#enumeration-1" class="toc-link" data-slug="enumeration-1">Enumeration</a></li><li class="toc-h3"><a href="#strategy" class="toc-link" data-slug="strategy">Strategy</a></li><li class="toc-h3"><a href="#recover-ca-keypair" class="toc-link" data-slug="recover-ca-keypair">Recover CA Keypair</a></li><li class="toc-h3"><a href="#set-dns-record" class="toc-link" data-slug="set-dns-record">Set DNS Record</a></li><li class="toc-h3"><a href="#phish" class="toc-link" data-slug="phish">Phish</a></li><li class="toc-h3"><a href="#ssh" class="toc-link" data-slug="ssh">SSH</a></li><li class="toc-h2"><a href="#shell-as-tom-summers-admin" class="toc-link" data-slug="shell-as-tom-summers-admin">Shell as tom_summers_admin</a></li><li class="toc-h3"><a href="#enumeration-2" class="toc-link" data-slug="enumeration-2">Enumeration</a></li><li class="toc-h3"><a href="#recover-password" class="toc-link" data-slug="recover-password">Recover Password</a></li><li class="toc-h3"><a href="#su-ssh" class="toc-link" data-slug="su-ssh">su / SSH</a></li><li class="toc-h2"><a href="#shell-as-donna-adams" class="toc-link" data-slug="shell-as-donna-adams">Shell as donna_adams</a></li><li class="toc-h3"><a href="#enumeration-3" class="toc-link" data-slug="enumeration-3">Enumeration</a></li><li class="toc-h3"><a href="#docker-registry-authentication" class="toc-link" data-slug="docker-registry-authentication">Docker Registry Authentication</a></li><li class="toc-h3"><a href="#recover-password-1" class="toc-link" data-slug="recover-password-1">Recover Password</a></li><li class="toc-h3"><a href="#ssh-1" class="toc-link" data-slug="ssh-1">SSH</a></li><li class="toc-h2"><a href="#shell-as-ash-winter" class="toc-link" data-slug="shell-as-ash-winter">Shell as ash_winter</a></li><li class="toc-h3"><a href="#enumeration-4" class="toc-link" data-slug="enumeration-4">Enumeration</a></li><li class="toc-h3"><a href="#change-password-ssh" class="toc-link" data-slug="change-password-ssh">Change Password / SSH</a></li><li class="toc-h2"><a href="#shell-as-root" class="toc-link" data-slug="shell-as-root">Shell as root</a></li><li class="toc-h3"><a href="#enumeration-5" class="toc-link" data-slug="enumeration-5">Enumeration</a></li><li class="toc-h3"><a href="#sudo-access" class="toc-link" data-slug="sudo-access">sudo Access</a></li><li class="toc-h2"><a href="#beyond-root-cleanup-abuse" class="toc-link" data-slug="beyond-root-cleanup-abuse">Beyond Root - Cleanup Abuse</a></li><li class="toc-h3"><a href="#shortcut-overview" class="toc-link" data-slug="shortcut-overview">Shortcut Overview</a></li><li class="toc-h3"><a href="#abuse-process-monitoring" class="toc-link" data-slug="abuse-process-monitoring">Abuse Process Monitoring</a></li><li class="toc-h3"><a href="#cleanup-details" class="toc-link" data-slug="cleanup-details">Cleanup Details</a></li><li class="toc-h3"><a href="#patch" class="toc-link" data-slug="patch">Patch</a></li>
         </ul>
+        <div class="toc-footer-actions">
+          <button type="button" class="toc-action-btn" onclick="scrollToTop()" title="Scroll to Top">↑ TOP</button>
+          <button type="button" class="toc-action-btn" onclick="openCmdPalette()" title="Open Command Palette">⌘K</button>
+          <button type="button" class="toc-action-btn" onclick="toggleTheme()" title="Switch Display Mode">◐ THEME</button>
+        </div>
       </aside>
     </div>
   </main>
 
   <footer>
-    <div class="footer-inner">
-      <span>uziii2208 © 2026 - Build with no brain actual:D</span>
-      <span>
-        <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">github</a>
-        &nbsp;·&nbsp;
-        <a href="https://pypi.org/user/uziii2208/" target="_blank" rel="noopener noreferrer">pypi</a>
-        &nbsp;·&nbsp;
-        <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 archive ↗</a>
-      </span>
+    <div class="footer-inner footer-grid">
+      <div class="footer-status-col">
+        <div class="footer-node-status">
+          <span class="footer-status-dot" aria-hidden="true"></span>
+          <span>NODE OPERATIONAL // uziii2208.github.io</span>
+        </div>
+        <div class="footer-copy">© 2026 @uziii2208 — Independent Security Research</div>
+      </div>
+      <div class="footer-links-col">
+        <a href="/" onclick="return navigateToHome(event)">HOME</a>
+        <a href="../../post/">ARCHIVE</a>
+        <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 LEGACY ↗</a>
+      </div>
     </div>
   </footer>
 </div>
@@ -4433,6 +4475,9 @@ Policy: [none]
   </div>
 </div>
 
+
+<!-- ─── FIELD DISPATCH NOTICE MODAL (MOUNTED BY js/notice-modal.js) ─── -->
+<div id="cyber-notice-modal" class="cyber-notice-overlay" role="dialog" aria-modal="true" aria-hidden="true"></div>
 
 <!-- ─── IMAGE LIGHTBOX MODAL ─── -->
 <div id="image-lightbox" class="lightbox-overlay" onclick="closeLightbox()">

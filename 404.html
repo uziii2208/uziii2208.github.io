@@ -22,7 +22,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" href="/fonts/uziii2208-pixel.ttf" as="font" type="font/ttf" crossorigin>
-  
+
+  <!-- Anti-FOUC Theme Init -->
+  <script>(function(){try{var t=localStorage.getItem('uziii_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+
   <!-- Modular Cyber Stylesheet -->
   <link rel="stylesheet" href="/css/style.css">
 
@@ -30,6 +33,7 @@
   <script src="/js/posts-data.js"></script>
   <script src="/js/kira-matrix.js" defer></script>
   <script src="/js/app.js" defer></script>
+  <script src="/js/notice-modal.js" defer></script>
 </head>
 <body class="page-404">
 
@@ -67,13 +71,18 @@
 
       <!-- Universal Interactive Shortcut Controls -->
       <div class="nav-shortcuts" role="toolbar" aria-label="Global Navigation Shortcuts">
+        <button type="button" class="nav-shortcut-btn nav-notice-btn" onclick="openCyberNoticeModal(1)" title="System Notices &amp; Operator Transmission (2 updates)">
+          <span class="notice-beacon-dot"></span>
+          <span class="shortcut-text">NOTICE</span>
+          <span class="notice-badge-count">2</span>
+        </button>
+        <button type="button" id="theme-toggle" class="nav-shortcut-btn nav-theme-btn" onclick="toggleTheme()" title="Switch Display Mode: Obsidian Hardware / Declassified Paper" aria-label="Toggle Display Theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-status" class="shortcut-text">OBSIDIAN</span>
+        </button>
         <button type="button" class="nav-shortcut-btn" onclick="openCmdPalette()" title="Search Write-ups &amp; CVEs (Press / or Ctrl+K)">
           <kbd class="shortcut-key">/</kbd>
           <span class="shortcut-text">SEARCH</span>
-        </button>
-        <button type="button" class="nav-shortcut-btn" onclick="scrollToTop()" title="Scroll smoothly to top (Press ESC)">
-          <kbd class="shortcut-key">ESC</kbd>
-          <span class="shortcut-text">TOP</span>
         </button>
       </div>
 
@@ -135,6 +144,13 @@
 
     <div class="mobile-section-tag">// TOOLS &amp; CONTROLS</div>
     <div class="mobile-tools-grid">
+      <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCyberNoticeModal(1)">
+        <span class="m-tool-icon">
+          <svg class="notice-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </span>
+        <span class="m-tool-name">NOTICES</span>
+        <span class="m-tool-val">2 NEW</span>
+      </button>
       <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCmdPalette()">
         <span class="m-tool-kbd">/</span>
         <span class="m-tool-name">SEARCH WRITE-UPS</span>
@@ -144,6 +160,11 @@
         <span class="m-tool-icon">♫</span>
         <span class="m-tool-name">SOUND ENGINE</span>
         <span id="mobile-sfx-status" class="m-tool-val">ON</span>
+      </button>
+      <button type="button" class="mobile-tool-btn" onclick="toggleTheme()">
+        <span class="m-tool-icon" aria-hidden="true">◐</span>
+        <span class="m-tool-name">DISPLAY MODE</span>
+        <span id="mobile-theme-status" class="m-tool-val">OBSIDIAN</span>
       </button>
     </div>
 
@@ -162,6 +183,9 @@
 <!-- ─── 404 MAIN CONTAINER ─── -->
 <div class="container-404">
   <div class="card-404">
+    <div class="dossier-top-rule" aria-hidden="true"></div>
+    <span class="dossier-reg-mark reg-bl" aria-hidden="true">+</span>
+    <span class="dossier-reg-mark reg-br" aria-hidden="true">+</span>
     <div class="eyebrow-404">
       <span class="eyebrow-terminal-tag">[EXCEPTION // 404]</span>
       <span>// EXCEPTION_0x404 // KERNEL_PAGE_FAULT</span>
@@ -176,13 +200,10 @@
 
     <!-- Terminal Diagnostic Display -->
     <div class="terminal-404">
-      <div class="terminal-404-header">
-        <div class="terminal-dots">
-          <span class="terminal-dot dot-red"></span>
-          <span class="terminal-dot dot-yellow"></span>
-          <span class="terminal-dot dot-green"></span>
-        </div>
-        <span class="terminal-title">bash — 404_page_fault_diagnostic.sh</span>
+      <div class="terminal-404-header term-status-bar">
+        <span class="term-status-badge"><span class="term-status-dot" aria-hidden="true"></span>FAULT // 0x404</span>
+        <span class="term-status-mid">KERNEL_PAGE_FAULT</span>
+        <span class="term-status-exit">EXIT 127</span>
       </div>
       <div class="terminal-body">
         <div><span class="t-red">[!] CRITICAL_FAULT:</span> route_resolve_target() returned NULL (exit 127)</div>
@@ -194,7 +215,7 @@
     </div>
 
     <!-- Action Buttons -->
-    <div class="actions-404-grid">
+    <div class="actions-404 actions-404-grid">
       <a href="/" class="btn-404-primary">
         <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span>RETURN TO BASE //</span>
@@ -213,15 +234,20 @@
 
 <!-- ─── FOOTER ─── -->
 <footer style="margin-top:auto; position:relative; z-index:2;">
-  <div class="footer-inner">
-    <span>uziii2208 © 2026 — Build with no brain actual:D</span>
-    <span>
-      <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">github</a>
-      &nbsp;·&nbsp;
-      <a href="https://pypi.org/user/uziii2208/" target="_blank" rel="noopener noreferrer">pypi</a>
-      &nbsp;·&nbsp;
-      <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 archive ↗</a>
-    </span>
+  <div class="footer-inner footer-grid">
+    <div class="footer-status-col">
+      <div class="footer-node-status">
+        <span class="footer-status-dot" aria-hidden="true"></span>
+        <span>NODE OPERATIONAL // uziii2208.github.io</span>
+      </div>
+      <div class="footer-copy">© 2026 @uziii2208 — Independent Security Research</div>
+    </div>
+    <div class="footer-links-col">
+      <a href="/" onclick="return navigateToHome(event)">HOME</a>
+      <a href="/post/">ARCHIVE</a>
+      <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+      <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 LEGACY ↗</a>
+    </div>
   </div>
 </footer>
 
@@ -258,7 +284,7 @@
     <div class="companion-model-wrap" onclick="interactWithCompanion()" title="Operative Kira // Level-5 Protected Asset">
       <div class="holo-emitter-glow"></div>
       <div class="companion-shield" aria-hidden="true"></div>
-      <canvas id="companion-canvas" class="companion-canvas" width="416" height="624" aria-label="uziii2208 Security Operative Kira" data-model-bin="photos/model.bin"></canvas>
+      <canvas id="companion-canvas" class="companion-canvas" width="416" height="624" aria-label="uziii2208 Security Operative Kira" data-model-bin="/photos/model.bin"></canvas>
     </div>
 
     <div class="companion-pedestal" onclick="onCompanionPedestalClick(event)">
@@ -275,6 +301,9 @@
   </div>
 </div>
 
+
+<!-- ─── FIELD DISPATCH NOTICE MODAL (MOUNTED BY js/notice-modal.js) ─── -->
+<div id="cyber-notice-modal" class="cyber-notice-overlay" role="dialog" aria-modal="true" aria-hidden="true"></div>
 
 <!-- ─── COMMAND PALETTE HUD (Ctrl+K or /) ─── -->
 <div id="cmd-palette" class="cmd-overlay" onclick="closeCmdPalette()">

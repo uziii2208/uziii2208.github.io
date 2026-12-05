@@ -11,10 +11,10 @@
   <link rel="alternate icon" href="../../favicon.ico">
 
   <!-- OpenGraph / Twitter Meta -->
-  <meta name="description" content="--- The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The...">
+  <meta name="description" content="The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The challenge...">
   <meta name="author" content="@uziii2208">
   <meta property="og:title" content="HackTheBox - vvm: ELF 64-bit LSB PIE Executable (x86_64) &amp; Custom Stack-Based Virtual Machine (VM) with Self-Decrypting Handlers">
-  <meta property="og:description" content="--- The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The...">
+  <meta property="og:description" content="The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The challenge...">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uziii2208.github.io/post/hackthebox-vvm/">
   <meta property="og:image" content="https://uziii2208.github.io/post/hackthebox-vvm/hero.png">
@@ -22,7 +22,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="HackTheBox - vvm: ELF 64-bit LSB PIE Executable (x86_64) &amp; Custom Stack-Based Virtual Machine (VM) with Self-Decrypting Handlers">
-  <meta name="twitter:description" content="--- The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The...">
+  <meta name="twitter:description" content="The vvm challenge from HackTheBox features a proprietary client-side password validation engine protected by a custom, stack-based Virtual Machine (VM). The challenge...">
   <meta name="twitter:image" content="https://uziii2208.github.io/post/hackthebox-vvm/hero.png">
 
   <!-- Fonts & Stylesheet -->
@@ -31,7 +31,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="preload" href="../../fonts/uziii2208-pixel.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  
+
+  <!-- Anti-FOUC Theme Init -->
+  <script>(function(){try{var t=localStorage.getItem('uziii_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+
   <!-- Relative link to CSS -->
   <link rel="stylesheet" href="../../css/style.css">
 
@@ -49,6 +52,7 @@
 
   <!-- Application Logic -->
   <script src="../../js/app.js" defer></script>
+  <script src="../../js/notice-modal.js" defer></script>
 </head>
 <body class="page-post">
 
@@ -89,13 +93,18 @@
 
       <!-- Universal Interactive Shortcut Controls -->
       <div class="nav-shortcuts" role="toolbar" aria-label="Global Navigation Shortcuts">
+        <button type="button" class="nav-shortcut-btn nav-notice-btn" onclick="openCyberNoticeModal(1)" title="System Notices &amp; Operator Transmission (2 updates)">
+          <span class="notice-beacon-dot"></span>
+          <span class="shortcut-text">NOTICE</span>
+          <span class="notice-badge-count">2</span>
+        </button>
+        <button type="button" id="theme-toggle" class="nav-shortcut-btn nav-theme-btn" onclick="toggleTheme()" title="Switch Display Mode: Obsidian Hardware / Declassified Paper" aria-label="Toggle Display Theme">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-status" class="shortcut-text">OBSIDIAN</span>
+        </button>
         <button type="button" class="nav-shortcut-btn" onclick="openCmdPalette()" title="Search Write-ups &amp; CVEs (Press / or Ctrl+K)">
           <kbd class="shortcut-key">/</kbd>
           <span class="shortcut-text">SEARCH</span>
-        </button>
-        <button type="button" class="nav-shortcut-btn" onclick="scrollToTop()" title="Scroll smoothly to top (Press ESC)">
-          <kbd class="shortcut-key">ESC</kbd>
-          <span class="shortcut-text">TOP</span>
         </button>
       </div>
 
@@ -157,6 +166,13 @@
 
     <div class="mobile-section-tag">// TOOLS &amp; CONTROLS</div>
     <div class="mobile-tools-grid">
+      <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCyberNoticeModal(1)">
+        <span class="m-tool-icon">
+          <svg class="notice-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </span>
+        <span class="m-tool-name">NOTICES</span>
+        <span class="m-tool-val">2 NEW</span>
+      </button>
       <button type="button" class="mobile-tool-btn" onclick="closeMobileMenu(); openCmdPalette()">
         <span class="m-tool-kbd">/</span>
         <span class="m-tool-name">SEARCH WRITE-UPS</span>
@@ -166,6 +182,11 @@
         <span class="m-tool-icon">♫</span>
         <span class="m-tool-name">SOUND ENGINE</span>
         <span id="mobile-sfx-status" class="m-tool-val">ON</span>
+      </button>
+      <button type="button" class="mobile-tool-btn" onclick="toggleTheme()">
+        <span class="m-tool-icon" aria-hidden="true">◐</span>
+        <span class="m-tool-name">DISPLAY MODE</span>
+        <span id="mobile-theme-status" class="m-tool-val">OBSIDIAN</span>
       </button>
     </div>
 
@@ -200,7 +221,15 @@
         <span>ALL WRITE-UPS</span>
       </a>
       <div class="post-ctrl-btns">
-        <button class="btn-ctrl" onclick="sharePost()" title="Share Advisory Link">
+        <button type="button" class="btn-ctrl" onclick="copyPostCitation()" title="Copy BibTeX / Advisory Citation">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+          <span>CITATION</span>
+        </button>
+        <button type="button" class="btn-ctrl" onclick="window.print()" title="Print or Export Advisory PDF">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span>PRINT</span>
+        </button>
+        <button type="button" class="btn-ctrl" onclick="sharePost()" title="Share Advisory Link">
           <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           <span>SHARE</span>
         </button>
@@ -433,7 +462,7 @@ loc_28a2:
 <hr />
 <h2 id="6-complete-vm-instruction-set-architecture-isa">6. Complete VM Instruction Set Architecture (ISA)</h2>
 <p>By reverse-engineering all 28 handlers (both decrypted stubs and static routines), we reconstruct the complete ISA specification:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th style="text-align:center">Opcode</th>
@@ -678,7 +707,7 @@ loc_28a2:
 <td style="text-align:left">Terminates the current execution loop / returns from <code>CALL</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h2 id="7-bytecode-decompilation-amp-execution-flow-analysis">7. Bytecode Decompilation &amp; Execution Flow Analysis</h2>
 <p>The program bytecode consists of 808 32-bit dwords located at offset <code>0x5540</code>. Disassembling the entire bytecode reveals a linear execution pipeline divided into logical stages:</p>
@@ -769,7 +798,7 @@ loc_28a2:
 <hr />
 <h3 id="7-4-permutation-matrix-32-characters-to-8-dwords">7.4. Permutation Matrix: 32 Characters to 8 Dwords</h3>
 <p>The main routine extracts characters from the 32-byte input string using <code>GET_CHAR &lt;index&gt;</code> and passes them into <code>CALL 282, 4</code> exactly 8 times. Tracing the indices extracted for each dword gives the following permutation table:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th style="text-align:center">Target Dword</th>
@@ -819,7 +848,7 @@ loc_28a2:
 <td style="text-align:left"><span class="math inline">S_{29} \mid (S_{1} \ll 8) \mid (S_{0} \ll 16) \mid (S_{17} \ll 24)</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>
 <p>[!NOTE]
 Every character index in the range <span class="math inline">[0, 31]</span> appears <strong>exactly once</strong>, confirming that this is an invertible full-rank permutation:
@@ -884,7 +913,7 @@ d_i = \text{ROR32}(\text{target}_i, k_i)
 <span class="math inline">\text{ROR32}(v, k) = (v \gg k) \mid (v \ll (32 - k)) \pmod{2^{32}}</span></p>
 <h3 id="step-1-recovering-the-8-dwords-d-0-dots-d-7">Step 1: Recovering the 8 Dwords (<span class="math inline">d_0 \dots d_7</span>)</h3>
 <p>Applying <span class="math inline">\text{ROR32}</span> to each target constant:</p>
-<table>
+<div class="table-scroll-wrap"><table>
 <thead>
 <tr>
 <th style="text-align:center">Variable</th>
@@ -961,7 +990,7 @@ d_i = \text{ROR32}(\text{target}_i, k_i)
 <td style="text-align:left"><code>'G'</code>, <code>'T'</code>, <code>'H'</code>, <code>'0'</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr />
 <h3 id="step-2-unscrambling-the-permuted-characters">Step 2: Unscrambling the Permuted Characters</h3>
 <p>Now we place each byte back into its original input index <span class="math inline">S_j</span> using the permutation table:</p>
@@ -1156,27 +1185,40 @@ Correct password!
       </article>
 
       <aside class="post-toc-sidebar" id="post-toc-sidebar">
-        <div class="toc-title">
-          <div class="toc-title-left"><span>//</span> ON THIS PAGE</div>
-          <span class="toc-status-pulse"></span>
+        <div class="toc-header-row">
+          <span>// ON THIS PAGE</span>
+          <span class="toc-progress-pct" id="toc-progress-pct">0%</span>
+        </div>
+        <div class="toc-progress-track" aria-hidden="true">
+          <div class="toc-progress-fill" id="toc-progress-fill"></div>
         </div>
         <ul class="toc-nav" id="toc-nav">
 <li class="toc-h2"><a href="#executive-summary" class="toc-link" data-slug="executive-summary">Executive Summary</a></li><li class="toc-h2"><a href="#1-challenge-overview-amp-scenario" class="toc-link" data-slug="1-challenge-overview-amp-scenario">1. Challenge Overview &amp;amp; Scenario</a></li><li class="toc-h2"><a href="#2-initial-binary-triage-amp-reconnaissance" class="toc-link" data-slug="2-initial-binary-triage-amp-reconnaissance">2. Initial Binary Triage &amp;amp; Reconnaissance</a></li><li class="toc-h3"><a href="#key-triage-observations" class="toc-link" data-slug="key-triage-observations">Key Triage Observations</a></li><li class="toc-h3"><a href="#locating-main-via-start" class="toc-link" data-slug="locating-main-via-start">Locating main via _start</a></li><li class="toc-h2"><a href="#3-decompiling-main-0x1180" class="toc-link" data-slug="3-decompiling-main-0x1180">3. Decompiling main (0x1180)</a></li><li class="toc-h2"><a href="#4-unpacking-the-opcode-decryption-engine-0x1530" class="toc-link" data-slug="4-unpacking-the-opcode-decryption-engine-0x1530">4. Unpacking the Opcode Decryption Engine (0x1530)</a></li><li class="toc-h3"><a href="#4-1-memory-allocation-amp-dispatch-table" class="toc-link" data-slug="4-1-memory-allocation-amp-dispatch-table">4.1. Memory Allocation &amp;amp; Dispatch Table</a></li><li class="toc-h3"><a href="#4-2-decryption-routine" class="toc-link" data-slug="4-2-decryption-routine">4.2. Decryption Routine</a></li><li class="toc-h3"><a href="#4-3-automated-opcode-recovery" class="toc-link" data-slug="4-3-automated-opcode-recovery">4.3. Automated Opcode Recovery</a></li><li class="toc-h2"><a href="#5-virtual-machine-architecture-amp-runtime-model" class="toc-link" data-slug="5-virtual-machine-architecture-amp-runtime-model">5. Virtual Machine Architecture &amp;amp; Runtime Model</a></li><li class="toc-h3"><a href="#5-1-architectural-layout-amp-state-machine" class="toc-link" data-slug="5-1-architectural-layout-amp-state-machine">5.1. Architectural Layout &amp;amp; State Machine</a></li><li class="toc-h2"><a href="#6-complete-vm-instruction-set-architecture-isa" class="toc-link" data-slug="6-complete-vm-instruction-set-architecture-isa">6. Complete VM Instruction Set Architecture (ISA)</a></li><li class="toc-h2"><a href="#7-bytecode-decompilation-amp-execution-flow-analysis" class="toc-link" data-slug="7-bytecode-decompilation-amp-execution-flow-analysis">7. Bytecode Decompilation &amp;amp; Execution Flow Analysis</a></li><li class="toc-h3"><a href="#7-1-console-prompt-amp-input-acquisition" class="toc-link" data-slug="7-1-console-prompt-amp-input-acquisition">7.1. Console Prompt &amp;amp; Input Acquisition</a></li><li class="toc-h3"><a href="#7-2-password-length-validation-equation" class="toc-link" data-slug="7-2-password-length-validation-equation">7.2. Password Length Validation Equation</a></li><li class="toc-h3"><a href="#7-3-sub-routine-sub-282-little-endian-dword-packing" class="toc-link" data-slug="7-3-sub-routine-sub-282-little-endian-dword-packing">7.3. Sub-routine sub_282: Little-Endian Dword Packing</a></li><li class="toc-h3"><a href="#7-4-permutation-matrix-32-characters-to-8-dwords" class="toc-link" data-slug="7-4-permutation-matrix-32-characters-to-8-dwords">7.4. Permutation Matrix: 32 Characters to 8 Dwords</a></li><li class="toc-h3"><a href="#7-5-sub-routine-sub-456-32-bit-left-circular-shift-rol32" class="toc-link" data-slug="7-5-sub-routine-sub-456-32-bit-left-circular-shift-rol32">7.5. Sub-routine sub_456: 32-bit Left Circular Shift (ROL32)</a></li><li class="toc-h3"><a href="#7-6-target-verification-system-amp-validation-equations" class="toc-link" data-slug="7-6-target-verification-system-amp-validation-equations">7.6. Target Verification System &amp;amp; Validation Equations</a></li><li class="toc-h2"><a href="#8-algorithm-inversion-amp-flag-recovery" class="toc-link" data-slug="8-algorithm-inversion-amp-flag-recovery">8. Algorithm Inversion &amp;amp; Flag Recovery</a></li><li class="toc-h3"><a href="#step-1-recovering-the-8-dwords-d-0-dots-d-7" class="toc-link" data-slug="step-1-recovering-the-8-dwords-d-0-dots-d-7">Step 1: Recovering the 8 Dwords (d_0 \dots d_7)</a></li><li class="toc-h3"><a href="#step-2-unscrambling-the-permuted-characters" class="toc-link" data-slug="step-2-unscrambling-the-permuted-characters">Step 2: Unscrambling the Permuted Characters</a></li><li class="toc-h3"><a href="#step-3-character-array-reconstruction" class="toc-link" data-slug="step-3-character-array-reconstruction">Step 3: Character Array Reconstruction</a></li><li class="toc-h2"><a href="#9-complete-python-solver-amp-proof-of-execution" class="toc-link" data-slug="9-complete-python-solver-amp-proof-of-execution">9. Complete Python Solver &amp;amp; Proof of Execution</a></li><li class="toc-h3"><a href="#verifying-against-the-challenge-binary" class="toc-link" data-slug="verifying-against-the-challenge-binary">Verifying Against the Challenge Binary</a></li><li class="toc-h2"><a href="#10-key-takeaways-amp-anti-reversing-insights" class="toc-link" data-slug="10-key-takeaways-amp-anti-reversing-insights">10. Key Takeaways &amp;amp; Anti-Reversing Insights</a></li>
         </ul>
+        <div class="toc-footer-actions">
+          <button type="button" class="toc-action-btn" onclick="scrollToTop()" title="Scroll to Top">↑ TOP</button>
+          <button type="button" class="toc-action-btn" onclick="openCmdPalette()" title="Open Command Palette">⌘K</button>
+          <button type="button" class="toc-action-btn" onclick="toggleTheme()" title="Switch Display Mode">◐ THEME</button>
+        </div>
       </aside>
     </div>
   </main>
 
   <footer>
-    <div class="footer-inner">
-      <span>uziii2208 © 2026 - Build with no brain actual:D</span>
-      <span>
-        <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">github</a>
-        &nbsp;·&nbsp;
-        <a href="https://pypi.org/user/uziii2208/" target="_blank" rel="noopener noreferrer">pypi</a>
-        &nbsp;·&nbsp;
-        <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 archive ↗</a>
-      </span>
+    <div class="footer-inner footer-grid">
+      <div class="footer-status-col">
+        <div class="footer-node-status">
+          <span class="footer-status-dot" aria-hidden="true"></span>
+          <span>NODE OPERATIONAL // uziii2208.github.io</span>
+        </div>
+        <div class="footer-copy">© 2026 @uziii2208 — Independent Security Research</div>
+      </div>
+      <div class="footer-links-col">
+        <a href="/" onclick="return navigateToHome(event)">HOME</a>
+        <a href="../../post/">ARCHIVE</a>
+        <a href="https://github.com/uziii2208" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        <a href="https://0pwn0.github.io" target="_blank" rel="noopener noreferrer">0pwn0 LEGACY ↗</a>
+      </div>
     </div>
   </footer>
 </div>
@@ -1232,6 +1274,9 @@ Correct password!
   </div>
 </div>
 
+
+<!-- ─── FIELD DISPATCH NOTICE MODAL (MOUNTED BY js/notice-modal.js) ─── -->
+<div id="cyber-notice-modal" class="cyber-notice-overlay" role="dialog" aria-modal="true" aria-hidden="true"></div>
 
 <!-- ─── IMAGE LIGHTBOX MODAL ─── -->
 <div id="image-lightbox" class="lightbox-overlay" onclick="closeLightbox()">
